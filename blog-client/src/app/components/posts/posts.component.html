@@ -1,0 +1,48 @@
+<h2>My Posts</h2>
+<div>
+  <button (click)="logout()" *ngIf="auth.isLoggedIn()">Logout</button>
+</div>
+<div *ngIf="error" style="color:red">{{ error }}</div>
+
+<h3>Create Post</h3>
+<form (ngSubmit)="create()">
+  <div>
+    <label>Title</label>
+    <input [(ngModel)]="creating.title" name="title" required />
+  </div>
+  <div>
+    <label>Excerpt</label>
+    <input [(ngModel)]="creating.excerpt" name="excerpt" />
+  </div>
+  <div>
+    <label>Context</label>
+    <textarea [(ngModel)]="creating.context" name="context"></textarea>
+  </div>
+  <div>
+    <label>Tags (comma separated)</label>
+    <input [ngModel]="creating.tags?.join(',')" (ngModelChange)="updateTags($event)" name="tags" />
+  </div>
+  <div>
+    <label>Publish</label>
+    <input type="checkbox" [(ngModel)]="creating.publishStatus" name="publishStatus" />
+  </div>
+  <button type="submit">Create</button>
+</form>
+
+<hr />
+
+<div *ngIf="posts.length === 0">No posts</div>
+<ul>
+  <li *ngFor="let p of posts">
+    <h4>{{ p.title }}</h4>
+    <div><em>By {{ p.author ?? p.author }}</em> — {{ p.createdAt }}</div>
+    <p>{{ p.excerpt }}</p>
+    <div *ngIf="p.tags?.length">Tags: {{ formatTags(p.tags) }}</div>
+  </li>
+</ul>
+
+<div *ngIf="totalPages > 1">
+  <button (click)="pageNumber=Math.max(1,pageNumber-1); load()">Prev</button>
+  <span>Page {{pageNumber}} / {{totalPages}}</span>
+  <button (click)="pageNumber=Math.min(totalPages,pageNumber+1); load()">Next</button>
+</div>
